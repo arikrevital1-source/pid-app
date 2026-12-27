@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a6a78">
+<title>P&amp;ID</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#17262e;background:#f6f8f8}
+form{width:min(320px,88vw);background:#fff;border:1px solid #c9d2d6;border-radius:10px;padding:24px}
+h1{font-size:20px;margin:0 0 14px}label{display:block;font-size:14px}
+input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0 12px;border:1px solid #9fb0b7;border-radius:6px;direction:ltr}
+button{width:100%;font:inherit;font-weight:600;margin-top:14px;padding:9px;border:0;border-radius:6px;background:#0a6a78;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font-size:14px}
+</style>
+</head>
+<body>
+<form id="f" hidden><h1 id="t"></h1><label><span id="l"></span><input id="p" type="password" autocomplete="current-password" required></label>
+<label><input id="r" type="checkbox" checked> <span id="rl"></span></label><button id="b"></button><p id="m" role="alert"></p></form>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i);let en=false;try{en=localStorage.getItem('pid-lang')==='en'}catch(e){}
+const T=en?{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'}
+:{t:'שרטוט P&ID',l:'סיסמה',rl:'לזכור במחשב הזה',b:'כניסה',w:'פותח…',bad:'הסיסמה שגויה',net:'לא ניתן לטעון את האפליקציה. התחברו לאינטרנט ורעננו.'};
+if(en){document.documentElement.lang='en';document.documentElement.dir='ltr'}
+for(const k of['t','l','rl','b'])$(k).textContent=T[k];
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
+const kv=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pid-lock',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();res(q.result)};t.onerror=t.onabort=()=>rej(t.error)}});
+let box;try{const r=await fetch('app.enc');if(!r.ok)throw 0;box=await r.json()}catch(e){$('f').hidden=false;$('m').textContent=T.net;return}
+const iv=un(box.iv),data=un(box.data),signed=new Uint8Array(iv.length+data.length);signed.set(iv);signed.set(data,iv.length);
+const keys=async bits=>({a:await C.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']),h:await C.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify'])});
+const open=async k=>{if(!await C.verify('HMAC',k.h,un(box.mac),signed))return false;
+  const html=new TextDecoder().decode(await C.decrypt({name:'AES-CBC',iv},k.a,data));
+  document.open();document.write(html);document.close();return true};
+/* מפתח שמור: במחשב הזה, או רק ללשונית הזו */
+try{const s=sessionStorage.getItem('pid-lock');if(s&&await open(await keys(un(s))))return}catch(e){}
+try{const k=await kv('readonly',s=>s.get('key'));if(k&&await open(k))return}catch(e){}
+$('f').hidden=false;$('p').focus();
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='';$('b').textContent=T.w;
+  const m=await C.importKey('raw',new TextEncoder().encode($('p').value.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(box.salt),iterations:box.iter},m,512)),k=await keys(bits);
+  if(await C.verify('HMAC',k.h,un(box.mac),signed)){
+    try{if($('r').checked){await kv('readwrite',s=>s.put(k,'key'));navigator.storage?.persist?.()}else sessionStorage.setItem('pid-lock',btoa(String.fromCharCode(...bits)))}catch(e){}
+    await open(k);return}
+  $('b').disabled=false;$('b').textContent=T.b;$('m').textContent=T.bad;$('p').select()};
+})();
+</script>
+</body>
+</html>
