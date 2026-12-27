@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a6a78">
 <title>P&amp;ID</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="P&amp;ID">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#17262e;background:#f6f8f8}
 form{width:min(320px,88vw);background:#fff;border:1px solid #c9d2d6;border-radius:10px;padding:24px}
@@ -34,7 +34,8 @@ const iv=un(box.iv),data=un(box.data),signed=new Uint8Array(iv.length+data.lengt
 const keys=async bits=>({a:await C.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']),h:await C.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify'])});
 const open=async k=>{if(!await C.verify('HMAC',k.h,un(box.mac),signed))return false;
   const html=new TextDecoder().decode(await C.decrypt({name:'AES-CBC',iv},k.a,data));
-  document.open();document.write(html);document.close();return true};
+  const links=[...document.querySelectorAll('link,meta[name^=apple]')].map(x=>x.outerHTML).join(''); /* נשארים גם אחרי הכניסה, כדי שאפשר יהיה להתקין */
+  document.open();document.write(html.replace('<head>',()=>'<head>'+links));document.close();return true};
 /* מפתח שמור: במחשב הזה, או רק ללשונית הזו */
 try{const s=sessionStorage.getItem('pid-lock');if(s&&await open(await keys(un(s))))return}catch(e){}
 try{const k=await kv('readonly',s=>s.get('key'));if(k&&await open(k))return}catch(e){}
