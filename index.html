@@ -29,7 +29,7 @@ for(const k of['t','l','rl','b'])$(k).textContent=T[k];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
 const kv=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pid-lock',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();res(q.result)};t.onerror=t.onabort=()=>rej(t.error)}});
-let box;try{const r=await fetch('app.enc');if(!r.ok)throw 0;box=await r.json()}catch(e){$('f').hidden=false;$('m').textContent=T.net;return}
+let box;try{const r=await fetch('app.enc',{cache:'no-cache'});if(!r.ok)throw 0;box=await r.json()}catch(e){$('f').hidden=false;$('m').textContent=T.net;return}
 const iv=un(box.iv),data=un(box.data),signed=new Uint8Array(iv.length+data.length);signed.set(iv);signed.set(data,iv.length);
 const keys=async bits=>({a:await C.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']),h:await C.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify'])});
 const open=async k=>{if(!await C.verify('HMAC',k.h,un(box.mac),signed))return false;
