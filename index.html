@@ -9,20 +9,32 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="P&amp;ID">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#17262e;background:#f6f8f8}
-form{width:min(320px,88vw);background:#fff;border:1px solid #c9d2d6;border-radius:10px;padding:24px}
-h1{font-size:20px;margin:0 0 14px}label{display:block;font-size:14px}
+#f{width:min(320px,88vw);background:#fff;border:1px solid #c9d2d6;border-radius:10px;padding:24px}
+#f h1{font-size:20px;margin:0 0 14px}#f label{display:block;font-size:14px}
 input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0 12px;border:1px solid #9fb0b7;border-radius:6px;direction:ltr}
-button{width:100%;font:inherit;font-weight:600;margin-top:14px;padding:9px;border:0;border-radius:6px;background:#0a6a78;color:#fff;cursor:pointer}
+#f button{width:100%;font:inherit;font-weight:600;margin-top:14px;padding:9px;border:0;border-radius:6px;background:#0a6a78;color:#fff;cursor:pointer}
 button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font-size:14px}
+/* מסך הכניסה: אותו חלון של האפליקציה */
+:root{--ink:#17262e;--mute:#5b6b73;--acc:#0a6a78;--bad:#b3261e;--panel:#f1f4f5}[hidden]{display:none!important}
+#auth{border:0;border-radius:10px;padding:24px;width:min(380px,92vw);max-height:94vh;overflow:auto;color:var(--ink)}#auth::backdrop{background:#17262e99}#auth h2{margin:14px 0 6px;font-size:20px}#auth p{margin:0 0 12px}#auth form button{width:100%;padding:9px;margin-top:8px;white-space:normal}.f[hidden]{display:none}#aCode{direction:ltr;text-align:center;font-size:20px;letter-spacing:4px}#aMail:read-only{background:var(--panel);color:var(--mute)}#aSkip,#aSwap,#aMore{border-color:transparent;background:none;color:var(--acc)}#aLang{width:auto;margin-inline-start:6px}#aMsg{color:var(--bad);min-height:20px}#aMsg.ok{color:var(--acc);font-weight:600}#aHint{color:var(--mute);font-size:13px}#aMail,#aPw{direction:ltr;text-align:left}
+#auth{position:static;margin:0;border:1px solid #c9d2d6;font-size:15px}#auth[open]{display:block}#auth>b{display:block;font-size:18px;margin-bottom:12px}
+#auth .f{display:block;margin-bottom:10px}#auth .f span{display:block;font-size:14px;color:var(--mute)}#auth input{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #9fb0b7;border-radius:6px}#auth select{font:inherit;padding:4px}
+#auth form button{font:inherit;border:1px solid transparent;border-radius:6px;cursor:pointer}#auth #aGo{background:var(--acc);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <form id="f" hidden><h1 id="t"></h1><label><span id="l"></span><input id="p" type="password" autocomplete="current-password" required></label>
 <label><input id="r" type="checkbox" checked> <span id="rl"></span></label><button id="b"></button><p id="m" role="alert"></p></form>
+<dialog id="auth" aria-labelledby="aTitle"><b dir="ltr">PnID Sketch</b><label><span lang="en">Language</span><select id="aLang"></select></label>
+<form id="aForm"><h2 id="aTitle"></h2><p>עם חשבון השרטוטים נשמרים בענן ונפתחים מכל מכשיר.</p>
+<label class="f"><span>מייל</span><input id="aMail" type="email" autocomplete="username" required></label>
+<label class="f" id="fCode" hidden><span>קוד מהמייל</span><input id="aCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" maxlength="12"></label>
+<label class="f" id="fPw"><span id="lPw"></span><input id="aPw" type="password" required></label><div id="aHint" hidden>לפחות 8 תווים</div>
+<div id="aMsg" role="alert"></div><button id="aGo" class="on"></button><button type="button" id="aMore"></button><button type="button" id="aSwap"></button><button type="button" id="aSkip">המשך בלי חשבון</button></form></dialog>
 <script>
 (async()=>{
 if(location.protocol==='http:'&&/pnidsketch\.com$/.test(location.hostname)){location.protocol='https:';return} /* הפענוח עובד רק בחיבור מאובטח */
-const $=i=>document.getElementById(i);const TT={en:{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'},
+const I=i=>document.getElementById(i);const TT={en:{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'},
 fr:{t:'Schéma P&ID',l:'Mot de passe',rl:'Mémoriser sur cet ordinateur',b:'Ouvrir',w:'Ouverture…',bad:'Mot de passe incorrect',net:'Impossible de charger l’application. Connectez-vous à Internet et actualisez.'},
 pl:{t:'Schemat P&ID',l:'Hasło',rl:'Zapamiętaj na tym komputerze',b:'Otwórz',w:'Otwieranie…',bad:'Nieprawidłowe hasło',net:'Nie udało się wczytać aplikacji. Połącz się z internetem i odśwież stronę.'},
 tr:{t:'P&ID Çizimi',l:'Parola',rl:'Bu bilgisayarda hatırla',b:'Aç',w:'Açılıyor…',bad:'Parola yanlış',net:'Uygulama yüklenemedi. İnternete bağlanıp sayfayı yenileyin.'},
@@ -35,11 +47,11 @@ let L=(navigator.languages||[]).map(x=>x.toLowerCase().split('-')[0].replace('iw
 try{const l=localStorage.getItem('pid-lang');if(Object.keys(TT).includes(l))L=l;else{if(['pid-drawing','pid-session','pid-noacct'].some(k=>localStorage.getItem(k)))L='he';localStorage.setItem('pid-lang',L)}}catch(e){}
 const T=TT[L];
 document.documentElement.lang=L;document.documentElement.dir=L==='he'||L==='ar'?'rtl':'ltr';
-for(const k of['t','l','rl','b'])$(k).textContent=T[k];
+for(const k of['t','l','rl','b'])I(k).textContent=T[k];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),C=crypto.subtle;
 const kv=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pid-lock',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();res(q.result)};t.onerror=t.onabort=()=>rej(t.error)}});
-let box;try{const r=await fetch('app.enc',{cache:'no-cache'});if(!r.ok)throw 0;box=await r.json()}catch(e){$('f').hidden=false;$('m').textContent=T.net;return}
+let box;try{const r=await fetch('app.enc',{cache:'no-cache'});if(!r.ok)throw 0;box=await r.json()}catch(e){I('f').hidden=false;I('p').parentNode.hidden=I('r').parentNode.hidden=I('b').hidden=true;I('m').textContent=T.net;return}
 const iv=un(box.iv),data=un(box.data),signed=new Uint8Array(iv.length+data.length);signed.set(iv);signed.set(data,iv.length);
 const keys=async bits=>({a:await C.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']),h:await C.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify'])});
 const open=async k=>{if(!await C.verify('HMAC',k.h,un(box.mac),signed))return false;
@@ -49,14 +61,152 @@ const open=async k=>{if(!await C.verify('HMAC',k.h,un(box.mac),signed))return fa
 /* מפתח שמור: במחשב הזה, או רק ללשונית הזו */
 try{const s=sessionStorage.getItem('pid-lock');if(s&&await open(await keys(un(s))))return}catch(e){}
 try{const k=await kv('readonly',s=>s.get('key'));if(k&&await open(k))return}catch(e){}
-$('f').hidden=false;$('p').focus();
-$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='';$('b').textContent=T.w;
-  const m=await C.importKey('raw',new TextEncoder().encode($('p').value.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+if(location.hash!=='#password')return account(); /* הסיסמה נשארת כגיבוי למנהל בלבד: הכתובת עם #password */
+I('f').hidden=false;I('p').focus();
+I('f').onsubmit=async e=>{e.preventDefault();I('b').disabled=true;I('m').textContent='';I('b').textContent=T.w;
+  const m=await C.importKey('raw',new TextEncoder().encode(I('p').value.normalize('NFC')),'PBKDF2',false,['deriveBits']);
   const bits=new Uint8Array(await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(box.salt),iterations:box.iter},m,512)),k=await keys(bits);
   if(await C.verify('HMAC',k.h,un(box.mac),signed)){
-    try{if($('r').checked){await kv('readwrite',s=>s.put(k,'key'));navigator.storage?.persist?.()}else sessionStorage.setItem('pid-lock',btoa(String.fromCharCode(...bits)))}catch(e){}
+    try{localStorage.removeItem('pid-gate');history.replaceState(null,'','./');if(I('r').checked){await kv('readwrite',s=>s.put(k,'key'));navigator.storage?.persist?.()}else sessionStorage.setItem('pid-lock',btoa(String.fromCharCode(...bits)))}catch(e){}
     await open(k);return}
-  $('b').disabled=false;$('b').textContent=T.b;$('m').textContent=T.bad;$('p').select()};
+  I('b').disabled=false;I('b').textContent=T.b;I('m').textContent=T.bad;I('p').select()};
+/* ── כניסה עם חשבון ──
+   מוזמן שהתחבר מקבל מהשרת את המפתח שפותח את האפליקציה. קוד ההתחברות והתרגום נלקחים מ-index.html בזמן הפרסום. */
+async function account(){
+const $=s=>document.querySelector(s),sheet=()=>{},toast=()=>{},acctUI=()=>{};
+const LANGS={he:'עברית',en:'English',fr:'Français',pl:'Polski',tr:'Türkçe',ar:'العربية',ru:'Русский',es:'Español'};
+const LANG=L,LI=Object.keys(LANGS).indexOf(LANG)-1;
+const TR={
+  'המייל הזה כבר ברשימה':['This email is already on the list','Cet e-mail est déjà dans la liste','Ten adres jest już na liście','Bu e-posta zaten listede','هذا البريد موجود في القائمة','Этот адрес уже есть в списке','Este correo ya está en la lista'],
+  'הגישה הסתיימה. אפשר לצפות ולהדפיס, אבל לא לערוך':['Your access has ended. You can view and print, but not edit','Votre accès est terminé. Vous pouvez consulter et imprimer, mais pas modifier','Dostęp się zakończył. Można przeglądać i drukować, ale nie edytować','Erişiminiz sona erdi. Görüntüleyip yazdırabilirsiniz, ancak düzenleyemezsiniz','انتهى وصولك. يمكنك العرض والطباعة، لكن ليس التعديل','Доступ закончился. Можно просматривать и печатать, но не редактировать','Su acceso ha terminado. Puede ver e imprimir, pero no editar'],
+  'למייל הזה אין הזמנה. לקבלת גישה כתבו אל info@pnidsketch.com':['There is no invitation for this email. To get access, write to info@pnidsketch.com','Aucune invitation pour cet e-mail. Pour obtenir un accès, écrivez à info@pnidsketch.com','Brak zaproszenia dla tego adresu. Aby uzyskać dostęp, napisz na info@pnidsketch.com','Bu e-posta için davet yok. Erişim için info@pnidsketch.com adresine yazın','لا توجد دعوة لهذا البريد. للحصول على الوصول اكتب إلى info@pnidsketch.com','Для этого адреса нет приглашения. Чтобы получить доступ, напишите на info@pnidsketch.com','No hay invitación para este correo. Para obtener acceso, escriba a info@pnidsketch.com'],
+  'שכחתי סיסמה':['Forgot password','Mot de passe oublié','Nie pamiętam hasła','Parolamı unuttum','نسيت كلمة المرور','Забыли пароль?','Olvidé mi contraseña'],
+  'שליחת קוד':['Send code','Envoyer le code','Wyślij kod','Kod gönder','إرسال الرمز','Отправить код','Enviar código'],
+  'שליחת קוד חדש':['Send a new code','Envoyer un nouveau code','Wyślij nowy kod','Yeni kod gönder','إرسال رمز جديد','Отправить новый код','Enviar un código nuevo'],
+  'חזרה להתחברות':['Back to sign in','Retour à la connexion','Powrót do logowania','Girişe dön','العودة إلى تسجيل الدخول','Назад ко входу','Volver a iniciar sesión'],
+  'קוד מהמייל':['Code from the email','Code reçu par e-mail','Kod z wiadomości','E-postadaki kod','الرمز من البريد','Код из письма','Código del correo'],
+  'סיסמה חדשה':['New password','Nouveau mot de passe','Nowe hasło','Yeni parola','كلمة مرور جديدة','Новый пароль','Contraseña nueva'],
+  'שמירת הסיסמה':['Save password','Enregistrer le mot de passe','Zapisz hasło','Parolayı kaydet','حفظ كلمة المرور','Сохранить пароль','Guardar contraseña'],
+  'אישור המייל':['Confirm email','Confirmer l\'e-mail','Potwierdź e-mail','E-postayı onayla','تأكيد البريد','Подтвердить почту','Confirmar correo'],
+  'שלחנו קוד למייל שלכם. אם הוא לא הגיע, בדקו גם בספאם':['We sent a code to your email. If it has not arrived, check your spam folder','Un code a été envoyé à votre e-mail. S\'il n\'arrive pas, vérifiez les courriers indésirables','Wysłaliśmy kod na Twój e-mail. Jeśli nie dotarł, sprawdź folder spam','E-postanıza bir kod gönderdik. Gelmediyse spam klasörüne de bakın','أرسلنا رمزًا إلى بريدك. إذا لم يصل فتحقق من مجلد الرسائل غير المرغوب فيها','Мы отправили код на вашу почту. Если его нет, проверьте папку «Спам»','Enviamos un código a su correo. Si no llega, revise la carpeta de spam'],
+  'אם יש חשבון עם המייל הזה, נשלח אליו קוד. בדקו גם בספאם':['If an account with this email exists, a code was sent to it. Check your spam folder too','Si un compte existe avec cet e-mail, un code y a été envoyé. Vérifiez aussi les indésirables','Jeśli istnieje konto z tym adresem, wysłano na nie kod. Sprawdź też spam','Bu e-posta ile bir hesap varsa kod gönderildi. Spam klasörüne de bakın','إذا كان هناك حساب بهذا البريد فقد أُرسل إليه رمز. تحقق أيضًا من الرسائل غير المرغوب فيها','Если учётная запись с этой почтой есть, на неё отправлен код. Проверьте и папку «Спам»','Si existe una cuenta con este correo, se le envió un código. Revise también el spam'],
+  'הקוד שגוי או שפג תוקפו':['The code is wrong or has expired','Code incorrect ou expiré','Kod jest nieprawidłowy lub wygasł','Kod yanlış veya süresi dolmuş','الرمز غير صحيح أو انتهت صلاحيته','Неверный или просроченный код','El código es incorrecto o ha caducado'],
+  'בחרו סיסמה שונה מהקודמת':['Choose a password different from the old one','Choisissez un mot de passe différent de l\'ancien','Wybierz hasło inne niż poprzednie','Eskisinden farklı bir parola seçin','اختر كلمة مرور مختلفة عن السابقة','Выберите пароль, отличный от прежнего','Elija una contraseña distinta de la anterior'],
+  'הסיסמה הוחלפה':['Password changed','Mot de passe modifié','Hasło zmienione','Parola değiştirildi','تم تغيير كلمة المرور','Пароль изменён','Contraseña cambiada'],
+  'התחברות':['Sign in','Connexion','Logowanie','Giriş','تسجيل الدخول','Вход','Iniciar sesión'],
+  'הרשמה':['Sign up','Inscription','Rejestracja','Kayıt ol','إنشاء حساب','Регистрация','Registrarse'],
+  'מייל':['Email','E-mail','E-mail','E-posta','البريد الإلكتروني','Эл. почта','Correo electrónico'],
+  'סיסמה':['Password','Mot de passe','Hasło','Parola','كلمة المرور','Пароль','Contraseña'],
+  'לפחות 8 תווים':['At least 8 characters','Au moins 8 caractères','Co najmniej 8 znaków','En az 8 karakter','8 أحرف على الأقل','Не менее 8 символов','Al menos 8 caracteres'],
+  'המשך בלי חשבון':['Continue without an account','Continuer sans compte','Kontynuuj bez konta','Hesapsız devam et','المتابعة بدون حساب','Продолжить без учётной записи','Continuar sin cuenta'],
+  'עם חשבון השרטוטים נשמרים בענן ונפתחים מכל מכשיר.':['With an account, your drawings are saved in the cloud and open on any device.','Avec un compte, vos schémas sont enregistrés dans le cloud et accessibles depuis tout appareil.','Z kontem rysunki są zapisywane w chmurze i dostępne na każdym urządzeniu.','Hesabınızla çizimleriniz bulutta saklanır ve her cihazdan açılır.','مع حساب تُحفظ رسوماتك في السحابة وتُفتح من أي جهاز.','С учётной записью чертежи хранятся в облаке и открываются на любом устройстве.','Con una cuenta, sus planos se guardan en la nube y se abren en cualquier dispositivo.'],
+  'אין לי חשבון – הרשמה':['No account yet – sign up','Pas de compte – s\'inscrire','Nie mam konta – rejestracja','Hesabım yok – kayıt ol','ليس لدي حساب – إنشاء حساب','Нет учётной записи – регистрация','No tengo cuenta – registrarse'],
+  'יש לי חשבון – התחברות':['I have an account – sign in','J\'ai un compte – se connecter','Mam konto – logowanie','Hesabım var – giriş','لدي حساب – تسجيل الدخول','Есть учётная запись – вход','Tengo cuenta – iniciar sesión'],
+  'רגע…':['One moment…','Un instant…','Chwileczkę…','Bir saniye…','لحظة…','Секунду…','Un momento…'],
+  'המייל או הסיסמה שגויים':['Wrong email or password','E-mail ou mot de passe incorrect','Nieprawidłowy e-mail lub hasło','E-posta veya parola yanlış','البريد الإلكتروني أو كلمة المرور غير صحيحة','Неверная почта или пароль','Correo o contraseña incorrectos'],
+  'המייל עדיין לא אושר. לחצו על הקישור במייל שקיבלתם':['Your email is not confirmed yet. Click the link in the email you received','Votre e-mail n\'est pas encore confirmé. Cliquez sur le lien reçu par e-mail','E-mail nie został jeszcze potwierdzony. Kliknij link w otrzymanej wiadomości','E-postanız henüz onaylanmadı. Aldığınız e-postadaki bağlantıya tıklayın','لم يتم تأكيد بريدك بعد. انقر على الرابط في الرسالة التي وصلتك','Почта ещё не подтверждена. Нажмите ссылку в полученном письме','Su correo aún no está confirmado. Haga clic en el enlace del mensaje recibido'],
+  'כבר קיים חשבון עם המייל הזה. אפשר להתחבר':['An account with this email already exists. You can sign in','Un compte existe déjà avec cet e-mail. Vous pouvez vous connecter','Konto z tym adresem już istnieje. Możesz się zalogować','Bu e-posta ile zaten bir hesap var. Giriş yapabilirsiniz','يوجد حساب بهذا البريد بالفعل. يمكنك تسجيل الدخول','Учётная запись с этой почтой уже есть. Можно войти','Ya existe una cuenta con este correo. Puede iniciar sesión'],
+  'הסיסמה חלשה מדי. בחרו סיסמה ארוכה יותר':['The password is too weak. Choose a longer one','Mot de passe trop faible. Choisissez-en un plus long','Hasło jest zbyt słabe. Wybierz dłuższe','Parola çok zayıf. Daha uzun bir parola seçin','كلمة المرور ضعيفة جدًا. اختر كلمة أطول','Слишком слабый пароль. Выберите более длинный','La contraseña es demasiado débil. Elija una más larga'],
+  'יותר מדי ניסיונות. נסו שוב מאוחר יותר':['Too many attempts. Try again later','Trop de tentatives. Réessayez plus tard','Zbyt wiele prób. Spróbuj później','Çok fazla deneme. Daha sonra tekrar deneyin','محاولات كثيرة جدًا. حاول لاحقًا','Слишком много попыток. Повторите позже','Demasiados intentos. Inténtelo más tarde'],
+  'לא ניתן לשלוח מייל אישור לכתובת הזו':['A confirmation email cannot be sent to this address','Impossible d\'envoyer un e-mail de confirmation à cette adresse','Nie można wysłać wiadomości potwierdzającej na ten adres','Bu adrese onay e-postası gönderilemiyor','لا يمكن إرسال رسالة تأكيد إلى هذا العنوان','Невозможно отправить письмо с подтверждением на этот адрес','No se puede enviar un correo de confirmación a esta dirección'],
+  'כתובת המייל אינה תקינה':['The email address is not valid','L\'adresse e-mail n\'est pas valide','Adres e-mail jest nieprawidłowy','E-posta adresi geçerli değil','عنوان البريد الإلكتروني غير صالح','Недопустимый адрес почты','La dirección de correo no es válida'],
+  'אין חיבור לענן. בדקו את האינטרנט ונסו שוב':['No connection to the cloud. Check your internet and try again','Pas de connexion au cloud. Vérifiez Internet et réessayez','Brak połączenia z chmurą. Sprawdź internet i spróbuj ponownie','Buluta bağlanılamıyor. İnterneti kontrol edip tekrar deneyin','لا يوجد اتصال بالسحابة. تحقق من الإنترنت وحاول مجددًا','Нет связи с облаком. Проверьте интернет и повторите','Sin conexión con la nube. Compruebe internet e inténtelo de nuevo'],
+  'הפעולה נכשלה. נסו שוב':['The action failed. Try again','L\'opération a échoué. Réessayez','Operacja nie powiodła się. Spróbuj ponownie','İşlem başarısız oldu. Tekrar deneyin','فشلت العملية. حاول مجددًا','Не удалось выполнить. Повторите','La operación falló. Inténtelo de nuevo'],
+  'המייל אושר. אפשר להתחבר':['Email confirmed. You can sign in','E-mail confirmé. Vous pouvez vous connecter','E-mail potwierdzony. Możesz się zalogować','E-posta onaylandı. Giriş yapabilirsiniz','تم تأكيد البريد. يمكنك تسجيل الدخول','Почта подтверждена. Можно войти','Correo confirmado. Puede iniciar sesión'],
+  'הקישור אינו תקף. נסו להתחבר או להירשם שוב':['The link is not valid. Try signing in or signing up again','Le lien n\'est pas valide. Essayez de vous connecter ou de vous réinscrire','Link jest nieważny. Zaloguj się lub zarejestruj ponownie','Bağlantı geçersiz. Giriş yapmayı veya yeniden kaydolmayı deneyin','الرابط غير صالح. حاول تسجيل الدخول أو إنشاء حساب مجددًا','Ссылка недействительна. Попробуйте войти или зарегистрироваться снова','El enlace no es válido. Intente iniciar sesión o registrarse de nuevo'],
+  'ההתחברות פגה. התחברו שוב כדי לשמור בענן':['Your session has expired. Sign in again to save to the cloud','Session expirée. Reconnectez-vous pour enregistrer dans le cloud','Sesja wygasła. Zaloguj się ponownie, aby zapisywać w chmurze','Oturum süresi doldu. Buluta kaydetmek için yeniden giriş yapın','انتهت الجلسة. سجّل الدخول مجددًا للحفظ في السحابة','Сеанс истёк. Войдите снова, чтобы сохранять в облако','La sesión ha caducado. Inicie sesión de nuevo para guardar en la nube'],
+  'הפרויקט לא נמצא':['Project not found','Projet introuvable','Nie znaleziono projektu','Proje bulunamadı','لم يتم العثور على المشروع','Проект не найден','Proyecto no encontrado'],
+  'אל':['To','Vers','Do','Nereye','إلى','Куда','A'],
+  'חדש':['New','Nouveau','Nowy','Yeni','جديد','Новый','Nuevo'],
+  'שרטוט P&ID':['P&ID Drawing','Schéma P&ID','Schemat P&ID','P&ID Çizimi','مخطط P&ID','Схема P&ID','Diagrama P&ID'],
+  'מכשיר':['Instrument','Instrument','Przyrząd','Cihaz','جهاز','Прибор','Instrumento'],
+  'פרויקט':['Project','Projet','Projekt','Proje','المشروع','Проект','Proyecto'],
+  'קו':['Line','Ligne','Linia','Hat','خط','Линия','Línea'],
+};
+const tx=s=>LANG==='he'?s:s.replace(/(^|>)([^<>]*[\u0590-\u05ff][^<>]*)(?=<|$)/g,(m,a,t)=>{const k=t.trim();return a+(k in TR?t.replace(k,()=>TR[k][LI]):t)});
+
+const SB='https://bkndzbzxhojaxtnwiqmj.supabase.co',SBKEY='sb_publishable_fZhxyhe7_GQLmxwPed-3qg_e4R3Vi_V',APPURL='https://app.pnidsketch.com/';
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+
+
+const emsg=e=>tx(e.auth?'ההתחברות פגה. התחברו שוב כדי לשמור בענן':e.net?'אין חיבור לענן. בדקו את האינטרנט ונסו שוב':e.status===429||/rate_limit/.test(e.code)?'יותר מדי ניסיונות. נסו שוב מאוחר יותר':
+  {invalid_credentials:'המייל או הסיסמה שגויים',email_not_confirmed:'המייל עדיין לא אושר. לחצו על הקישור במייל שקיבלתם',user_already_exists:'כבר קיים חשבון עם המייל הזה. אפשר להתחבר',otp_expired:'הקוד שגוי או שפג תוקפו',same_password:'בחרו סיסמה שונה מהקודמת',email_exists:'כבר קיים חשבון עם המייל הזה. אפשר להתחבר',weak_password:'הסיסמה חלשה מדי. בחרו סיסמה ארוכה יותר',email_address_not_authorized:'לא ניתן לשלוח מייל אישור לכתובת הזו',email_address_invalid:'כתובת המייל אינה תקינה',validation_failed:'כתובת המייל אינה תקינה',missing:'הפרויקט לא נמצא',noaccess:'למייל הזה אין הזמנה. לקבלת גישה כתבו אל info@pnidsketch.com','42501':'הגישה הסתיימה. אפשר לצפות ולהדפיס, אבל לא לערוך','23505':'המייל הזה כבר ברשימה','23514':'כתובת המייל אינה תקינה'}[e.code]||'הפעולה נכשלה. נסו שוב');
+/* ── תקשורת ── */
+async function req(path,o={},auth=true,again){
+  const at=auth?await token():'';let r,d=null;
+  try{r=await fetch(SB+path,{...o,body:o.body&&JSON.stringify(o.body),headers:{apikey:SBKEY,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+at}:{}),...o.headers},signal:AbortSignal.timeout(25e3)})}catch(e){throw{net:1}}
+  try{d=await r.json()}catch(e){}
+  if(r.ok)return d;
+  if(r.status===401&&auth&&!again){await refresh(at);return req(path,o,auth,true)}
+  throw{status:r.status,code:d?.error_code||d?.code||'',net:r.status>=500}}
+
+
+const enc=encodeURIComponent, post=(p,b)=>req('/auth/v1/'+p,{method:'POST',body:b},false);
+const setSes=d=>{ses={at:d.access_token,rt:d.refresh_token,exp:Date.now()+d.expires_in*1e3,uid:d.user.id,email:d.user.email};ls('pid-session',ses)};
+async function token(){
+  const s=ls('pid-session');if(s&&ses&&s.uid===ses.uid)ses=s;if(!ses)throw{auth:1};
+  return ses.exp-6e4>Date.now()?ses.at:refresh(ses.at)}
+function refresh(old){
+  const go=async()=>{
+    const s=ls('pid-session');if(s&&ses&&s.uid===ses.uid&&s.at!==old){ses=s;return s.at} /* לשונית אחרת כבר חידשה */
+    if(!ses)throw{auth:1};
+    try{setSes(await post('token?grant_type=refresh_token',{refresh_token:ses.rt}));return ses.at}
+    catch(e){if(e.net||e.status===429)throw e;ses=null;ls('pid-session',null);acctUI();toast(emsg({auth:1}));throw{auth:1}}};
+  return navigator.locks?navigator.locks.request('pid-auth',go):go()}
+
+
+const auth=$('#auth'),amsg=(s,ok)=>{$('#aMsg').textContent=s;$('#aMsg').className=ok?'ok':''};
+/* מצבים: in התחברות, up הרשמה, confirm אישור הרשמה בקוד, forgot בקשת קוד, reset קוד וסיסמה חדשה */
+const AM={in:['התחברות','התחברות','pw'],up:['הרשמה','הרשמה','pw'],confirm:['אישור המייל','אישור המייל','code'],forgot:['שכחתי סיסמה','שליחת קוד',''],reset:['סיסמה חדשה','שמירת הסיסמה','code pw']};
+let amode='in',verified=null; /* verified: הקוד כבר אושר ונשאר רק לשמור את הסיסמה */
+function authMode(m){
+  amode=m;verified=null;const[t,go,f]=AM[m],code=f.includes('code'),pw=f.includes('pw'),nw=m==='up'||m==='reset',p=$('#aPw'),c=$('#aCode');
+  $('#aTitle').textContent=tx(t);$('#aGo').textContent=tx(go);
+  $('#fPw').hidden=!pw;p.required=pw;p.minLength=nw?8:0;p.value='';p.autocomplete=nw?'new-password':'current-password';$('#lPw').textContent=tx(m==='reset'?'סיסמה חדשה':'סיסמה');$('#aHint').hidden=!nw;
+  $('#fCode').hidden=!code;c.required=code;c.value='';$('#aMail').readOnly=code;
+  $('#aSwap').textContent=tx(m==='in'?'אין לי חשבון – הרשמה':m==='up'?'יש לי חשבון – התחברות':'חזרה להתחברות');
+  $('#aMore').hidden=m==='up'||m==='forgot';$('#aMore').textContent=tx(m==='in'?'שכחתי סיסמה':'שליחת קוד חדש');
+  ls('pid-code',code?{m,mail:$('#aMail').value.trim(),t:Date.now()}:null);amsg('')} /* נזכר גם אם הטלפון סגר את האפליקציה בזמן קריאת המייל */
+const sentMsg=()=>amsg(tx(amode==='reset'?'אם יש חשבון עם המייל הזה, נשלח אליו קוד. בדקו גם בספאם':'שלחנו קוד למייל שלכם. אם הוא לא הגיע, בדקו גם בספאם'),1);
+const codeOpen=()=>{const c=ls('pid-code');return c&&AM[c.m]&&Date.now()-c.t<36e5?c:null};
+function login(){sheet('');const c=codeOpen();if(c)$('#aMail').value=c.mail;authMode(c?c.m:'in');if(c)sentMsg();if(!auth.open)auth.showModal();$(c?'#aCode':'#aMail').focus()}
+
+
+const sendCode=m=>post(m==='reset'?'recover':'resend',{...(m==='reset'?{}:{type:'signup'}),email:$('#aMail').value.trim()});
+const AGO={
+  async in(email,password){try{return await signedIn(await post('token?grant_type=password',{email,password}))}catch(e){if(e.code!=='email_not_confirmed')throw e;await sendCode('confirm');authMode('confirm');sentMsg()}},
+  async up(email,password){const d=await post('signup?redirect_to='+enc(APPURL),{email,password});if(d?.access_token)return signedIn(d);
+    if(d?.identities&&!d.identities.length){authMode('in');amsg(tx('כבר קיים חשבון עם המייל הזה. אפשר להתחבר'))}else{authMode('confirm');sentMsg()}},
+  async forgot(){await sendCode('reset');authMode('reset');sentMsg();$('#aCode').focus()},
+  async confirm(email,_,token){return signedIn(await post('verify',{type:'email',email,token}))},
+  async reset(email,password,token){
+    verified||=await post('verify',{type:'recovery',email,token});const at=verified.access_token,h={Authorization:'Bearer '+at};
+    await req('/auth/v1/user',{method:'PUT',body:{password},headers:h},false);
+    req('/auth/v1/logout?scope=others',{method:'POST',headers:h},false).catch(()=>{}); /* מכשירים אחרים יתבקשו להתחבר מחדש */
+    await signedIn(verified);toast(tx('הסיסמה הוחלפה'))}};
+const abusy=async f=>{const l=['#aGo','#aSwap','#aMore'].map($),t=l[0].textContent,m=amode;l.forEach(b=>b.disabled=true);l[0].textContent=tx('רגע…');amsg('');
+  try{await f()}catch(x){amsg(emsg(x))}
+  l.forEach(b=>b.disabled=false);if(amode===m)l[0].textContent=t};
+$('#aForm').onsubmit=e=>{e.preventDefault();return abusy(()=>AGO[amode]($('#aMail').value.trim(),$('#aPw').value,$('#aCode').value.replace(/\D/g,'')))};
+$('#aSwap').onclick=()=>authMode(amode==='in'?'up':'in');$('#aSkip').onclick=()=>auth.close();
+$('#aMore').onclick=()=>amode==='in'?authMode('forgot'):abusy(async()=>{await sendCode(amode);authMode(amode);sentMsg()});
+
+let ses=ls('pid-session');
+async function signedIn(d){setSes(d);await enter()}
+async function enter(){
+  const d=await req('/rest/v1/rpc/app_key',{method:'POST',body:{}});
+  if(!d?.key){ses=null;ls('pid-session',null);authMode('in');throw{code:'noaccess'}}
+  const k=await keys(un(d.key));if(!await C.verify('HMAC',k.h,un(box.mac),signed))throw{};
+  ls('pid-access',{uid:ses.uid,admin:d.admin,until:d.until});ls('pid-code',null);ls('pid-gate',1);
+  try{await kv('readwrite',s=>s.put(k,'key'));navigator.storage?.persist?.()}catch(e){}
+  await open(k)}
+const w=document.createTreeWalker(auth,NodeFilter.SHOW_TEXT);while(w.nextNode())w.currentNode.data=tx(w.currentNode.data);
+$('#aSkip').hidden=true;$('#aLang').innerHTML=Object.entries(LANGS).map(([k,n])=>`<option value="${k}" lang="${k}">${n}</option>`).join('');$('#aLang').value=L;
+$('#aLang').onchange=e=>{ls('pid-lang',null);try{localStorage.setItem('pid-lang',e.target.value)}catch(x){}location.reload()};
+const note=/[#&]error/.test(location.hash)?'הקישור אינו תקף. נסו להתחבר או להירשם שוב':/[#&]access_token=/.test(location.hash)?'המייל אושר. אפשר להתחבר':'';
+if(note){ls('pid-code',null);history.replaceState(null,'','./')}
+let err;if(ses)try{return await enter()}catch(e){err=emsg(e)}
+auth.show();login();if(note)amsg(tx(note),!/תקף/.test(note));else if(err)amsg(err)}
 })();
 </script>
 </body>
