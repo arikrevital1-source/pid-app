@@ -21,15 +21,18 @@ button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font
 <label><input id="r" type="checkbox" checked> <span id="rl"></span></label><button id="b"></button><p id="m" role="alert"></p></form>
 <script>
 (async()=>{
-const $=i=>document.getElementById(i);let L='he';try{L=localStorage.getItem('pid-lang')||L}catch(e){}
-const TT={en:{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'},
+const $=i=>document.getElementById(i);const TT={en:{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'},
 fr:{t:'Schéma P&ID',l:'Mot de passe',rl:'Mémoriser sur cet ordinateur',b:'Ouvrir',w:'Ouverture…',bad:'Mot de passe incorrect',net:'Impossible de charger l’application. Connectez-vous à Internet et actualisez.'},
 pl:{t:'Schemat P&ID',l:'Hasło',rl:'Zapamiętaj na tym komputerze',b:'Otwórz',w:'Otwieranie…',bad:'Nieprawidłowe hasło',net:'Nie udało się wczytać aplikacji. Połącz się z internetem i odśwież stronę.'},
 tr:{t:'P&ID Çizimi',l:'Parola',rl:'Bu bilgisayarda hatırla',b:'Aç',w:'Açılıyor…',bad:'Parola yanlış',net:'Uygulama yüklenemedi. İnternete bağlanıp sayfayı yenileyin.'},
 ar:{t:'مخطط P&ID',l:'كلمة المرور',rl:'التذكر على هذا الكمبيوتر',b:'فتح',w:'جارٍ الفتح…',bad:'كلمة المرور غير صحيحة',net:'تعذّر تحميل التطبيق. اتصل بالإنترنت وحدّث الصفحة.'},
 ru:{t:'Схема P&ID',l:'Пароль',rl:'Запомнить на этом компьютере',b:'Открыть',w:'Открывается…',bad:'Неверный пароль',net:'Не удалось загрузить приложение. Подключитесь к интернету и обновите страницу.'},
 es:{t:'Diagrama P&ID',l:'Contraseña',rl:'Recordar en este equipo',b:'Abrir',w:'Abriendo…',bad:'Contraseña incorrecta',net:'No se pudo cargar la aplicación. Conéctese a internet y actualice la página.'},
-he:{t:'שרטוט P&ID',l:'סיסמה',rl:'לזכור במחשב הזה',b:'כניסה',w:'פותח…',bad:'הסיסמה שגויה',net:'לא ניתן לטעון את האפליקציה. התחברו לאינטרנט ורעננו.'}};if(!TT[L])L='he';const T=TT[L];
+he:{t:'שרטוט P&ID',l:'סיסמה',rl:'לזכור במחשב הזה',b:'כניסה',w:'פותח…',bad:'הסיסמה שגויה',net:'לא ניתן לטעון את האפליקציה. התחברו לאינטרנט ורעננו.'}};
+/* אותו כלל כמו באפליקציה: שפה שנבחרה, אחרת שפת הדפדפן, אחרת אנגלית */
+let L=(navigator.languages||[]).map(x=>x.toLowerCase().split('-')[0].replace('iw','he')).find(x=>x in TT)||'en';
+try{const l=localStorage.getItem('pid-lang');if(Object.keys(TT).includes(l))L=l;else{if(['pid-drawing','pid-session','pid-noacct'].some(k=>localStorage.getItem(k)))L='he';localStorage.setItem('pid-lang',L)}}catch(e){}
+const T=TT[L];
 document.documentElement.lang=L;document.documentElement.dir=L==='he'||L==='ar'?'rtl':'ltr';
 for(const k of['t','l','rl','b'])$(k).textContent=T[k];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
