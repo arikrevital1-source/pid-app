@@ -21,6 +21,7 @@ button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font
 <label><input id="r" type="checkbox" checked> <span id="rl"></span></label><button id="b"></button><p id="m" role="alert"></p></form>
 <script>
 (async()=>{
+if(location.protocol==='http:'&&/pnidsketch\.com$/.test(location.hostname)){location.protocol='https:';return} /* הפענוח עובד רק בחיבור מאובטח */
 const $=i=>document.getElementById(i);const TT={en:{t:'P&ID Drawing',l:'Password',rl:'Remember on this computer',b:'Open',w:'Opening…',bad:'Wrong password',net:'Could not load the app. Connect to the internet and refresh.'},
 fr:{t:'Schéma P&ID',l:'Mot de passe',rl:'Mémoriser sur cet ordinateur',b:'Ouvrir',w:'Ouverture…',bad:'Mot de passe incorrect',net:'Impossible de charger l’application. Connectez-vous à Internet et actualisez.'},
 pl:{t:'Schemat P&ID',l:'Hasło',rl:'Zapamiętaj na tym komputerze',b:'Otwórz',w:'Otwieranie…',bad:'Nieprawidłowe hasło',net:'Nie udało się wczytać aplikacji. Połącz się z internetem i odśwież stronę.'},
