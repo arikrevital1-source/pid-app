@@ -16,7 +16,7 @@ input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:8px;m
 button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font-size:14px}
 /* מסך הכניסה: אותו חלון של האפליקציה */
 :root{--ink:#17262e;--mute:#5b6b73;--acc:#0a6a78;--bad:#b3261e;--panel:#f1f4f5}[hidden]{display:none!important}
-#auth{border:0;border-radius:10px;padding:24px;width:min(380px,92vw);max-height:94vh;overflow:auto;color:var(--ink)}#auth::backdrop{background:#17262e99}#auth h2{margin:14px 0 6px;font-size:20px}#auth p{margin:0 0 12px}#auth form button{width:100%;padding:9px;margin-top:8px;white-space:normal}.f[hidden]{display:none}#aCode{direction:ltr;text-align:center;font-size:20px;letter-spacing:4px}#aMail:read-only{background:var(--panel);color:var(--mute)}#aSkip,#aSwap,#aMore{border-color:transparent;background:none;color:var(--acc)}#aLang{width:auto;margin-inline-start:6px}#aMsg{color:var(--bad);min-height:20px}#aMsg.ok{color:var(--acc);font-weight:600}#aHint{color:var(--mute);font-size:13px}#aMail,#aPw{direction:ltr;text-align:left}
+#auth{border:0;border-radius:10px;padding:24px;width:min(380px,92vw);max-height:94vh;overflow:auto;color:var(--ink)}#auth::backdrop{background:#17262e99}#auth h2{margin:14px 0 6px;font-size:20px}#auth p{margin:0 0 12px}#auth form button{width:100%;padding:9px;margin-top:8px;white-space:normal}.f[hidden]{display:none}#aCode{direction:ltr;text-align:center;font-size:20px;letter-spacing:4px}#aMail:read-only{background:var(--panel);color:var(--mute)}#aSkip,#aSwap,#aMore{border-color:transparent;background:none;color:var(--acc)}#aLang{width:auto;margin-inline-start:6px}#aMsg{color:var(--bad);min-height:20px}#aMsg.ok{color:var(--acc);font-weight:600}#aHint{color:var(--mute);font-size:13px}#aTrial{background:var(--acc-soft,#d9ecee);border-radius:6px;padding:8px 10px;font-weight:600}#aMail,#aPw{direction:ltr;text-align:left}
 #auth{position:static;margin:0;border:1px solid #c9d2d6;font-size:15px}#auth[open]{display:block}#auth>b{display:block;font-size:18px;margin-bottom:12px}
 #auth .f{display:block;margin-bottom:10px}#auth .f span{display:block;font-size:14px;color:var(--mute)}#auth input{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #9fb0b7;border-radius:6px}#auth select{font:inherit;padding:4px}
 #auth form button{font:inherit;border:1px solid transparent;border-radius:6px;cursor:pointer}#auth #aGo{background:var(--acc);color:#fff;font-weight:600}
@@ -26,7 +26,7 @@ button:disabled{opacity:.6}#m{min-height:24px;margin:10px 0 0;color:#b3261e;font
 <form id="f" hidden><h1 id="t"></h1><label><span id="l"></span><input id="p" type="password" autocomplete="current-password" required></label>
 <label><input id="r" type="checkbox" checked> <span id="rl"></span></label><button id="b"></button><p id="m" role="alert"></p></form>
 <dialog id="auth" aria-labelledby="aTitle"><b dir="ltr">PnID Sketch</b><label><span lang="en">Language</span><select id="aLang"></select></label>
-<form id="aForm"><h2 id="aTitle"></h2><p>עם חשבון השרטוטים נשמרים בענן ונפתחים מכל מכשיר.</p>
+<form id="aForm"><h2 id="aTitle"></h2><p>עם חשבון השרטוטים נשמרים בענן ונפתחים מכל מכשיר.</p><p id="aTrial" hidden></p>
 <label class="f"><span>מייל</span><input id="aMail" type="email" autocomplete="username" required></label>
 <label class="f" id="fCode" hidden><span>קוד מהמייל</span><input id="aCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" maxlength="12"></label>
 <label class="f" id="fPw"><span id="lPw"></span><input id="aPw" type="password" required></label><div id="aHint" hidden>לפחות 8 תווים</div>
@@ -77,6 +77,7 @@ const $=s=>document.querySelector(s),sheet=()=>{},toast=()=>{},acctUI=()=>{};
 const LANGS={he:'עברית',en:'English',fr:'Français',pl:'Polski',tr:'Türkçe',ar:'العربية',ru:'Русский',es:'Español'};
 const LANG=L,LI=Object.keys(LANGS).indexOf(LANG)-1;
 const TR={
+  'לנרשמים חדשים: {n} ימי ניסיון חינם, בלי כרטיס אשראי.':['New users: {n}-day free trial, no credit card.','Nouveaux utilisateurs : essai gratuit de {n} jours, sans carte bancaire.','Nowi użytkownicy: {n} dni za darmo, bez karty płatniczej.','Yeni kullanıcılar: {n} gün ücretsiz deneme, kredi kartı gerekmez.','للمستخدمين الجدد: تجربة مجانية (عدد الأيام: {n})، بدون بطاقة ائتمان.','Новым пользователям: бесплатный пробный период, дней: {n}, без банковской карты.','Usuarios nuevos: {n} días de prueba gratis, sin tarjeta de crédito.'],
   'שליחת המיילים עוד לא הוגדרה. אפשר להעתיק את ההזמנה':['Email sending is not set up yet. You can copy the invitation','L\'envoi d\'e-mails n\'est pas encore configuré. Vous pouvez copier l\'invitation','Wysyłanie e-maili nie jest jeszcze skonfigurowane. Możesz skopiować zaproszenie','E-posta gönderimi henüz ayarlanmadı. Daveti kopyalayabilirsiniz','لم يُضبط إرسال البريد بعد. يمكنك نسخ الدعوة','Отправка писем ещё не настроена. Можно скопировать приглашение','El envío de correos aún no está configurado. Puede copiar la invitación'],
   'המייל לא נשלח. נסו שוב, או העתיקו את ההזמנה':['The email was not sent. Try again, or copy the invitation','L\'e-mail n\'a pas été envoyé. Réessayez ou copiez l\'invitation','E-mail nie został wysłany. Spróbuj ponownie lub skopiuj zaproszenie','E-posta gönderilemedi. Tekrar deneyin veya daveti kopyalayın','لم يُرسل البريد. حاول مرة أخرى أو انسخ الدعوة','Письмо не отправлено. Попробуйте снова или скопируйте приглашение','El correo no se envió. Inténtelo de nuevo o copie la invitación'],
   'המייל הזה כבר ברשימה':['This email is already on the list','Cet e-mail est déjà dans la liste','Ten adres jest już na liście','Bu e-posta zaten listede','هذا البريد موجود في القائمة','Этот адрес уже есть в списке','Este correo ya está en la lista'],
@@ -121,6 +122,7 @@ const TR={
   'אל':['To','Vers','Do','Nereye','إلى','Куда','A'],
   'חדש':['New','Nouveau','Nowy','Yeni','جديد','Новый','Nuevo'],
   'שרטוט P&ID':['P&ID Drawing','Schéma P&ID','Schemat P&ID','P&ID Çizimi','مخطط P&ID','Схема P&ID','Diagrama P&ID'],
+  'מים':['Water','Eau','Woda','Su','ماء','Вода','Agua'],
   'מכשיר':['Instrument','Instrument','Przyrząd','Cihaz','جهاز','Прибор','Instrumento'],
   'פרויקט':['Project','Projet','Projekt','Proje','المشروع','Проект','Proyecto'],
   'קו':['Line','Ligne','Linia','Hat','خط','Линия','Línea'],
@@ -160,7 +162,11 @@ function refresh(old){
 const auth=$('#auth'),amsg=(s,ok)=>{$('#aMsg').textContent=s;$('#aMsg').className=ok?'ok':''};
 /* מצבים: in התחברות, up הרשמה, confirm אישור הרשמה בקוד, forgot בקשת קוד, reset קוד וסיסמה חדשה */
 const AM={in:['התחברות','התחברות','pw'],up:['הרשמה','הרשמה','pw'],confirm:['אישור המייל','אישור המייל','code'],forgot:['שכחתי סיסמה','שליחת קוד',''],reset:['סיסמה חדשה','שמירת הסיסמה','code pw']};
-let amode='in',verified=null; /* verified: הקוד כבר אושר ונשאר רק לשמור את הסיסמה */
+let amode='in',tdays; /* ימי ניסיון שהשרת מציע לנרשמים חדשים; 0 כשסגור */
+function trialNote(){
+  const e=$('#aTrial');e.hidden=!tdays||!/^(in|up)$/.test(amode);if(tdays)e.textContent=tx('לנרשמים חדשים: {n} ימי ניסיון חינם, בלי כרטיס אשראי.').replace('{n}',tdays);
+  if(tdays===undefined){tdays=0;req('/rest/v1/rpc/trial_days',{method:'POST',body:{}},false).then(n=>{tdays=+n||0;trialNote()},()=>{tdays=undefined})}}
+let verified=null; /* verified: הקוד כבר אושר ונשאר רק לשמור את הסיסמה */
 function authMode(m){
   amode=m;verified=null;const[t,go,f]=AM[m],code=f.includes('code'),pw=f.includes('pw'),nw=m==='up'||m==='reset',p=$('#aPw'),c=$('#aCode');
   $('#aTitle').textContent=tx(t);$('#aGo').textContent=tx(go);
@@ -168,7 +174,7 @@ function authMode(m){
   $('#fCode').hidden=!code;c.required=code;c.value='';$('#aMail').readOnly=code;
   $('#aSwap').textContent=tx(m==='in'?'אין לי חשבון – הרשמה':m==='up'?'יש לי חשבון – התחברות':'חזרה להתחברות');
   $('#aMore').hidden=m==='up'||m==='forgot';$('#aMore').textContent=tx(m==='in'?'שכחתי סיסמה':'שליחת קוד חדש');
-  ls('pid-code',code?{m,mail:$('#aMail').value.trim(),t:Date.now()}:null);amsg('')} /* נזכר גם אם הטלפון סגר את האפליקציה בזמן קריאת המייל */
+  ls('pid-code',code?{m,mail:$('#aMail').value.trim(),t:Date.now()}:null);amsg('');trialNote()} /* נזכר גם אם הטלפון סגר את האפליקציה בזמן קריאת המייל */
 const sentMsg=()=>amsg(tx(amode==='reset'?'אם יש חשבון עם המייל הזה, נשלח אליו קוד. בדקו גם בספאם':'שלחנו קוד למייל שלכם. אם הוא לא הגיע, בדקו גם בספאם'),1);
 const codeOpen=()=>{const c=ls('pid-code');return c&&AM[c.m]&&Date.now()-c.t<36e5?c:null};
 function login(){sheet('');const c=codeOpen();if(c)$('#aMail').value=c.mail;authMode(c?c.m:'in');if(c)sentMsg();if(!auth.open)auth.showModal();$(c?'#aCode':'#aMail').focus()}
@@ -208,7 +214,7 @@ $('#aLang').onchange=e=>{ls('pid-lang',null);try{localStorage.setItem('pid-lang'
 const note=/[#&]error/.test(location.hash)?'הקישור אינו תקף. נסו להתחבר או להירשם שוב':/[#&]access_token=/.test(location.hash)?'המייל אושר. אפשר להתחבר':'';
 if(note){ls('pid-code',null);history.replaceState(null,'','./')}
 let err;if(ses)try{return await enter()}catch(e){err=emsg(e)}
-auth.show();login();if(note)amsg(tx(note),!/תקף/.test(note));else if(err)amsg(err)}
+auth.show();login();if(location.hash==='#signup'){history.replaceState(null,'','./');if(!codeOpen())authMode('up')}if(note)amsg(tx(note),!/תקף/.test(note));else if(err)amsg(err)}
 })();
 </script>
 </body>
